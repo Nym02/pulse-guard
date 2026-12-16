@@ -1,0 +1,47 @@
+import "dotenv/config";
+import jwt from "jsonwebtoken";
+
+const algorithm = "HS256";
+const issuer = "pulse-guard";
+const audience = "pulse-guard-users";
+
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error("JWT_SECRET is required");
+  }
+
+  return secret;
+}
+
+export function loginAccessToken(userId: string): string {
+  return jwt.sign({}, getJwtSecret(), {
+    algorithm,
+    issuer,
+    audience,
+    subject: userId,
+    expiresIn: "67h",
+  });
+}
+
+export function verifyAccessToken(token: string): string | null {
+  const secret = getJwtSecret();
+
+  try {
+    const payload = jwt.verify(token, secret, {
+      algorithms: [algorithm],
+      issuer,
+      audience,
+    });
+
+    if (typeof payload === "string") return null;
+    if (typeof payload.sub !== "string" || payload.sub.length === 0) return null;
+    if (typeof payload.exp !== "number") return null;
+
+    return payload.sub;
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) return null;
+    throw error;
+  }
+}

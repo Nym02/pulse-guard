@@ -1,0 +1,127 @@
+import type { RequestHandler } from "express";
+import { prisma } from "../lib/prisma.js";
+import { createMonitorSchema, updateMonitorSchema } from "../modules/monitor/monitor.schema.js";
+import { isAllowedUrl } from "../modules/monitor/check-url.js";
+import { runMonitorCheck } from "../modules/monitor/monitor.service.js";
+
+export const createMonitor: RequestHandler = async (req, res) => {
+  const input = createMonitorSchema.parse(req.body ?? {});
+
+  const monitor = await prisma.monitor.create({
+    data: {
+      name: input.name,
+      url: input.url,
+      userId: res.locals.userId,
+    },
+  });
+
+  res.status(201).json({ data: monitor });
+};
+
+export const listMonitors: RequestHandler = async (_req, res) => {
+  const monitors = await prisma.monitor.findMany({
+    where: {
+      userId: res.locals.userId,
+    },
+  });
+
+  res.status(200).json({ data: monitors });
+};
+
+export const getMonitor: RequestHandler = async (req, res) => {
+  const monitor = await prisma.monitor.findFirst({
+    where: {
+      id: String(req.params.id),
+      userId: res.locals.userId,
+    },
+  });
+
+  if (!monitor) {
+    return res.status(404).json({ error: "Monitor not found" });
+  }
+
+  return res.status(200).json({ data: monitor });
+};
+
+export const listCheckResults: RequestHandler = async (req, res) => {
+  const monitor = await prisma.monitor.findFirst({
+    where: {
+      id: String(req.params.id),
+      userId: res.locals.userId,
+    },
+  });
+
+  if (!monitor) {
+    return res.status(404).json({ error: "Monitor not found" });
+  }
+
+  const results = await prisma.checkResult.findMany({
+    where: { monitorId: monitor.id },
+    orderBy: { checkedAt: "desc" },
+    take: 20,
+  });
+
+  return res.status(200).json({ data: results });
+};
+
+export const updateMonitor: RequestHandler = async (req, res) => {
+  const input = updateMonitorSchema.parse(req.body ?? {});
+
+  const result = await prisma.monitor.updateMany({
+    where: {
+      id: String(req.params.id),
+      userId: res.locals.userId,
+    },
+    data: {
+      ...input,
+      ...(input.url !== undefined
+        ? { lastStatus: null, checkedAt: null }
+        : {}),
+    },
+  });
+
+  if (result.count === 0) {
+    return res.status(404).json({ error: "Monitor not found" });
+  }
+
+  return res.status(204).send();
+};
+
+export const deleteMonitor: RequestHandler = async (req, res) => {
+  const monitorId = String(req.params.id);
+  const userId = res.locals.userId;
+
+  const deleted = await prisma.$transaction(async (tx) => {
+    await tx.checkResult.deleteMany({
+      where: { monitorId, monitor: { userId } },
+    });
+
+    return tx.monitor.deleteMany({ where: { id: monitorId, userId } });
+  });
+
+  if (deleted.count === 0) {
+    return res.status(404).json({ error: "Monitor not found" });
+  }
+
+  return res.status(204).send();
+};
+
+export const checkMonitor: RequestHandler = async (req, res) => {
+  const monitor = await prisma.monitor.findFirst({
+    where: {
+      id: String(req.params.id),
+      userId: res.locals.userId,
+    },
+  });
+
+  if (!monitor) {
+    return res.status(404).json({ error: "Monitor not found" });
+  }
+
+  if (!isAllowedUrl(monitor.url)) {
+    return res.status(400).json({ error: "URL is not allowed for the demo" });
+  }
+
+  const result = await runMonitorCheck(monitor);
+  return res.status(200).json({ data: result });
+};
