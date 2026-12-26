@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,
+  AUTOMATIC_CHECK_LIMIT,
   createMonitor,
   updateMonitor,
   type Monitor,
@@ -99,8 +100,8 @@ export function MonitorDialog({ monitor, onClose, onSaved }: Props) {
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {monitor
-              ? "Update the details you want to change."
-              : "Add a website to start tracking its response."}
+              ? "Editing keeps the current automatic check count."
+              : `Automatic monitoring stops after ${AUTOMATIC_CHECK_LIMIT} checks. You can still use Check now.`}
           </p>
         </div>
         <button

@@ -1,10 +1,14 @@
 import { apiUrl } from "@/lib/api";
 
+export const MONITOR_LIMIT = 3;
+export const AUTOMATIC_CHECK_LIMIT = 10;
+
 export type Monitor = {
   id: string;
   name: string;
   url: string;
   intervalSeconds: number;
+  automaticChecksUsed: number;
   lastStatus: string | null;
   checkedAt: string | null;
 };

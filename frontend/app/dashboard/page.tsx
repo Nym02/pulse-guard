@@ -21,6 +21,7 @@ import {
   Skeleton,
 } from "@/components/dashboard/loading-skeleton";
 import { MonitorDialog } from "@/components/dashboard/monitor-dialog";
+import { AUTOMATIC_CHECK_LIMIT, MONITOR_LIMIT } from "@/lib/monitor-api";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import {
   ApiError,
@@ -158,10 +159,12 @@ export default function DashboardPage() {
             Monitor overview
           </h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            A clear view of the websites you care about.
+            {loading ? "Loading your workspace…" : `${monitors.length} of ${MONITOR_LIMIT} monitors used.`}
+            {monitors.length >= MONITOR_LIMIT && " Delete one to add another."}
           </p>
         </div>
         <Button
+          disabled={loading || monitors.length >= MONITOR_LIMIT}
           onClick={() => setEditing("new")}
           className="h-11 rounded-xl bg-[#153a33] px-5 font-semibold text-white hover:bg-[#245849]"
         >
@@ -326,7 +329,10 @@ export default function DashboardPage() {
                   <StatusBadge status={monitor.lastStatus} />
                   <div className="text-xs text-slate-500 dark:text-slate-400">
                     <span className="font-medium">
-                      Every {formatInterval(monitor.intervalSeconds)}
+                      {monitor.automaticChecksUsed >= AUTOMATIC_CHECK_LIMIT
+                        ? "Auto checks finished"
+                        : `Every ${formatInterval(monitor.intervalSeconds)}`}
+                      {" · "}{monitor.automaticChecksUsed}/{AUTOMATIC_CHECK_LIMIT} automatic
                     </span>
                     <span className="mx-2">·</span>
                     {formatTime(monitor.checkedAt)}

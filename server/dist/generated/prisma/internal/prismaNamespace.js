@@ -93,6 +93,7 @@ export const MonitorScalarFieldEnum = {
     name: 'name',
     url: 'url',
     intervalSeconds: 'intervalSeconds',
+    automaticChecksUsed: 'automaticChecksUsed',
     userId: 'userId',
     lastStatus: 'lastStatus',
     checkedAt: 'checkedAt',

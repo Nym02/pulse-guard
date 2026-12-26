@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { DeleteMonitorDialog } from "@/components/dashboard/delete-monitor-dialog";
 import { DashboardSkeleton } from "@/components/dashboard/loading-skeleton";
 import { MonitorDialog } from "@/components/dashboard/monitor-dialog";
+import { AUTOMATIC_CHECK_LIMIT } from "@/lib/monitor-api";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { MonitorStats } from "./monitor-stats";
 import {
@@ -231,8 +232,10 @@ export function MonitorDetails({
                 icon: Globe2,
               },
               {
-                label: "Check interval",
-                value: `Every ${formatInterval(monitor.intervalSeconds)}`,
+                label: `Automatic checks · ${monitor.automaticChecksUsed}/${AUTOMATIC_CHECK_LIMIT}`,
+                value: monitor.automaticChecksUsed >= AUTOMATIC_CHECK_LIMIT
+                  ? "Limit reached"
+                  : `Every ${formatInterval(monitor.intervalSeconds)}`,
                 icon: Clock3,
               },
               {
