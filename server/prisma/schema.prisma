@@ -32,6 +32,7 @@ model Monitor {
   id          String  @id @default(uuid())
   name        String
   url         String
+  intervalSeconds Int @default(60)
   userId      String
   user        User    @relation(fields: [userId], references: [id])
   lastStatus String?

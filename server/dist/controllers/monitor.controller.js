@@ -1,6 +1,5 @@
 import { prisma } from "../lib/prisma.js";
 import { createMonitorSchema, updateMonitorSchema } from "../modules/monitor/monitor.schema.js";
-import { isAllowedUrl } from "../modules/monitor/check-url.js";
 import { runMonitorCheck } from "../modules/monitor/monitor.service.js";
 export const createMonitor = async (req, res) => {
     const input = createMonitorSchema.parse(req.body ?? {});
@@ -8,10 +7,11 @@ export const createMonitor = async (req, res) => {
         data: {
             name: input.name,
             url: input.url,
+            intervalSeconds: input.intervalSeconds,
             userId: res.locals.userId,
         },
     });
-    res.status(201).json({ data: monitor });
+    return res.status(201).json({ data: monitor });
 };
 export const listMonitors = async (_req, res) => {
     const monitors = await prisma.monitor.findMany({
@@ -92,9 +92,6 @@ export const checkMonitor = async (req, res) => {
     });
     if (!monitor) {
         return res.status(404).json({ error: "Monitor not found" });
-    }
-    if (!isAllowedUrl(monitor.url)) {
-        return res.status(400).json({ error: "URL is not allowed for the demo" });
     }
     const result = await runMonitorCheck(monitor);
     return res.status(200).json({ data: result });

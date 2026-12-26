@@ -3,6 +3,7 @@ import { loginSchema, registerSchema } from "../modules/auth/auth.schema.js";
 import { registerUser, verifyLogin } from "../modules/auth/auth.service.js";
 import { loginAccessToken } from "../lib/jwt.js";
 import { prisma } from "../lib/prisma.js";
+import { AUTH_COOKIE_NAME, authCookieMaxAge, authCookieOptions } from "../lib/auth-cookie.js";
 
 export const register: RequestHandler = async (req, res) => {
   const input = registerSchema.parse(req.body ?? {});
@@ -22,9 +23,16 @@ export const login: RequestHandler = async (req, res) => {
 
   const accessToken = loginAccessToken(user.id);
 
+  res.cookie(AUTH_COOKIE_NAME, accessToken, { ...authCookieOptions, maxAge: authCookieMaxAge });
   res.set("Cache-Control", "no-store");
-  res.status(200).json({ data: { user, accessToken } });
+  res.status(200).json({ data: { user } });
 }
+
+export const logout: RequestHandler = (_req, res) => {
+  res.clearCookie(AUTH_COOKIE_NAME, authCookieOptions);
+  res.set("Cache-Control", "no-store");
+  return res.status(204).send();
+};
 
 export const getMe: RequestHandler = async (_req, res) => {
   const user = await prisma.user.findUnique({

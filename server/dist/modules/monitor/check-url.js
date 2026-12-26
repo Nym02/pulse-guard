@@ -1,17 +1,6 @@
 import { resolvePublicAddresses } from "./resolve-public-addresses.js";
 import { requestPinned } from "./request-pinned.js";
-const allowedUrls = new Set([
-    "https://example.com",
-    "https://www.google.com",
-    "https://nayeem.vercel.app"
-]);
-export function isAllowedUrl(url) {
-    return allowedUrls.has(url);
-}
 export async function checkUrl(url) {
-    if (!isAllowedUrl(url)) {
-        throw new Error("URL is not allowed for the demo");
-    }
     const startedAt = performance.now();
     try {
         const target = new URL(url);

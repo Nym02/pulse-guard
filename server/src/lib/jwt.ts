@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 const algorithm = "HS256";
 const issuer = "pulse-guard";
 const audience = "pulse-guard-users";
+export const ACCESS_TOKEN_TTL_SECONDS = 67 * 60 * 60;
 
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
@@ -21,7 +22,7 @@ export function loginAccessToken(userId: string): string {
     issuer,
     audience,
     subject: userId,
-    expiresIn: "67h",
+    expiresIn: ACCESS_TOKEN_TTL_SECONDS,
   });
 }
 

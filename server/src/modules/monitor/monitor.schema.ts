@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const createMonitorSchema = z.strictObject({
+const monitorFields = {
   name: z.string().trim().min(1).max(100),
   url: z.string().trim().pipe(
     z.url().refine(
@@ -8,9 +8,17 @@ export const createMonitorSchema = z.strictObject({
       { error: "URL must use HTTP or HTTPS" },
     ),
   ),
+};
+
+export const createMonitorSchema = z.strictObject({
+  ...monitorFields,
+  intervalSeconds: z.number().int().min(30).max(86400).default(60),
 });
 
-export const updateMonitorSchema = createMonitorSchema.partial().refine(
-  (input) => input.name !== undefined || input.url !== undefined,
-  { error: "Provide a name or URL to update" },
+export const updateMonitorSchema = z.strictObject({
+  ...monitorFields,
+  intervalSeconds: z.number().int().min(30).max(86400),
+}).partial().refine(
+  (input) => input.name !== undefined || input.url !== undefined || input.intervalSeconds !== undefined,
+  { error: "Provide a name, URL or interval to update" },
 );
